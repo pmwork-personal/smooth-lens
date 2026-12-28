@@ -20,8 +20,8 @@ Smooth Glass since 2026-12-27, and is not made or supported by Koimsurai (see TR
   `SmoothGlass.Lens`, COM class, pipes, search service, passwords and the entry in the list of apps. So it can stand beside an installed Arke. The
   classes and messages of its windows are still those of Arke, as tools talk to it by them, and Smooth Glass knows both.
 - **Links, reports and updates** go to `pmwork-personal/smooth-lens` (`HOME` in `crates/app/src/build_info.rs`, `release.toml`), never to Arke. There is no
-  address to write to. **An update needs a key** in `crates/app/src/update_sig.rs`: there is none yet, so nothing is accepted as an update, and three tests of
-  `xtask` say so.
+  address to write to. **An update is only taken with a signature:** the public half of its key is in `crates/app/src/update_sig.rs`, the secret half in the secrets of
+  the repository (`MINISIGN_SECRET_KEY`). `tools/key` has made it. A new key needs a release that knows both.
 - `.github` has checks and releases of its own, for Windows on x64 only. The READMEs in other languages and what was about helping Arke are gone.
 
 ## A new release of Arke

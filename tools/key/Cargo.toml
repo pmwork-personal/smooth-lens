@@ -1,0 +1,10 @@
+[workspace]
+[package]
+name = "lens-key"
+version = "0.0.1"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+[dependencies]
+base64 = "0.22"
+minisign = { version = "0.7.9", default-features = false }

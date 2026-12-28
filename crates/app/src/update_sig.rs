@@ -18,9 +18,9 @@
 use minisign_verify::{PublicKey, Signature};
 
 /// The update keys of this version (minisign public keys). While a key is being replaced, the old and
-/// the new one are both here for a few releases. None yet, so nothing is accepted as an update. Never
-/// Arke's: its releases are another program.
-const KEYS: [&str; 0] = [];
+/// the new one are both here for a few releases. Never Arke's: its
+/// releases are another program. Smooth Glass has the same one, for the first installation.
+const KEYS: [&str; 1] = ["RWRdH2gVcfdkTKU1ipOKpTLJ8yZb6sRqyxW01ofpypoTJCni9pA9667T"];
 
 /// Why a download wasn't accepted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]

@@ -28,6 +28,7 @@ const ADAPTED: &[&str] = &[
     "crates/glass/src/screens.rs",
     "crates/glass/src/windows_glass.rs",
     "tools/fxc/src/main.rs",
+    "tools/key/src/main.rs",
 ];
 
 /// Adds the header to the files that lack it.
