@@ -28,6 +28,7 @@ Smooth Glass since 2026-12-27, and is not made or supported by Koimsurai (see TR
 
 The version in `Cargo.toml` (and twice in `Cargo.lock`) is the year, the month and a number, as with Smooth Glass. A section for it goes to the top of the three changelogs, in the
 form of the others. A tag `v<version>` on the published commit builds, tests and signs everything, and leaves a draft on GitHub. It is public once somebody publishes that.
+There is nothing for Linux in it: the `install.sh` of Arke would install Arke.
 
 ## A new release of Arke
 

@@ -1440,7 +1440,7 @@ fn prebuilt(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     Ok((version, packaged))
 }
 
-/// The Linux files in `dist` for `version`, and install.sh (the repo's when there are none).
+/// The Linux files in `dist` for `version`, without install.sh, which would install Arke.
 fn prebuilt_linux(dist: &Path, version: &str) -> Result<Vec<PathBuf>> {
     let required = std::env::var_os("ARKE_REQUIRE_LINUX").is_some();
     let mut found = Vec::new();
@@ -1460,17 +1460,6 @@ fn prebuilt_linux(dist: &Path, version: &str) -> Result<Vec<PathBuf>> {
             }
         }
     }
-    // In every release, Linux files or not: `releases/latest/download/install.sh` must work while
-    // the stable releases are for Windows alone (it then installs the newest RC).
-    let script = dist.join(INSTALL_SCRIPT);
-    if found.is_empty() {
-        let own = root().join("packaging").join("linux").join(INSTALL_SCRIPT);
-        std::fs::copy(&own, &script)
-            .with_context(|| format!("copying {} to {}", own.display(), script.display()))?;
-        write_sha256(&script)?;
-    }
-    ensure!(script.is_file(), "{} not found", script.display());
-    found.push(script);
     Ok(found)
 }
 
@@ -1803,17 +1792,13 @@ mod tests {
         assert!(linux_arch(&args(&["stable", "--arch", "x64"])).is_err());
     }
 
-    /// `publish --prebuilt` takes the Linux files the Linux jobs left in dist/, and install.sh.
+    /// `publish --prebuilt` takes the Linux files the Linux jobs left in dist/, and never install.sh.
     #[test]
-    fn prebuilt_linux_files_are_published_with_install_sh() {
+    fn prebuilt_linux_files_are_published_without_install_sh() {
         let dir = tempfile::tempdir().unwrap();
-        // A release for Windows alone still has install.sh, the repo's.
-        assert_eq!(
-            prebuilt_linux(dir.path(), "0.13.0").unwrap(),
-            [dir.path().join(INSTALL_SCRIPT)]
-        );
-        // With its checksum, which is uploaded beside it (0.13.0 stopped there).
-        assert!(dir.path().join("install.sh.sha256").is_file());
+        // A release for Windows alone has nothing for Linux.
+        assert!(prebuilt_linux(dir.path(), "0.13.0").unwrap().is_empty());
+        assert!(!dir.path().join(INSTALL_SCRIPT).exists());
         for name in linux_names("0.13.0", LINUX_ARCHES[0])
             .into_iter()
             .chain([INSTALL_SCRIPT.to_owned()])
@@ -1832,7 +1817,6 @@ mod tests {
                 "lens-0.13.0-linux-x86_64.deb",
                 "lens-0.13.0-linux-x86_64.rpm",
                 "lens-0.13.0-linux-x86_64.pkg.tar.zst",
-                "install.sh",
             ]
         );
     }

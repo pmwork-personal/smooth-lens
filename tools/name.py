@@ -56,6 +56,20 @@ def release_tool(text):
 }
 
 """ + text[j:]
+    # install.sh is Arke's for Linux, and would install Arke. Lens is for Windows.
+    i, j = text.index("    // In every release, Linux files or not: `releases/latest"), text.index("    found.push(script);\n    Ok(found)\n")
+    text = text[:i] + text[j + len("    found.push(script);\n"):]
+    for a, b in [(", and install.sh (the repo's when there are none).", ", without install.sh, which would install Arke."),
+                 ("left in dist/, and install.sh.\n", "left in dist/, and never install.sh.\n"),
+                 ("fn prebuilt_linux_files_are_published_with_install_sh()", "fn prebuilt_linux_files_are_published_without_install_sh()"),
+                 ('                "lens-0.13.0-linux-x86_64.pkg.tar.zst",\n                "install.sh",\n', '                "lens-0.13.0-linux-x86_64.pkg.tar.zst",\n')]:
+        assert text.count(a) == 1, a
+        text = text.replace(a, b)
+    i, j = text.index("        // A release for Windows alone still has install.sh"), text.index('        for name in linux_names("0.13.0", LINUX_ARCHES[0])')
+    text = text[:i] + """        // A release for Windows alone has nothing for Linux.
+        assert!(prebuilt_linux(dir.path(), "0.13.0").unwrap().is_empty());
+        assert!(!dir.path().join(INSTALL_SCRIPT).exists());
+""" + text[j:]
     # Only for x64: without the column for ARM64.
     a = 'format!("{}\\n\\n{notes}", download_table(repo, version, linux))'
     assert text.count(a) == 1 and text.count('"name": format!("Arke {version}")') == 1
