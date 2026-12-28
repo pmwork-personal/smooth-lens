@@ -123,6 +123,30 @@ fn snapped(h: HWND) -> bool {
     ask.is_some_and(|f| unsafe { f(h) }.as_bool())
 }
 
+/// The place in a window where the glass is made. A window has only one, so the glass for one screen and the next one for another share it.
+struct Stage {
+    gfx: Rc<Gfx>,
+    root: ContainerVisual,
+    target: DesktopWindowTarget,
+}
+impl Stage {
+    fn new(gfx: &Rc<Gfx>, win: HWND) -> Result<Stage> {
+        // Arke's layer is on the lower of the two places a window has for such trees. Nothing of ours is seen on the upper one: pictures are only
+        // made of what is in the tree of a window.
+        let target = unsafe { gfx.compositor.cast::<ICompositorDesktopInterop>()?.CreateDesktopWindowTarget(win, true)? };
+        let root = gfx.compositor.CreateContainerVisual()?;
+        root.SetClip(&gfx.compositor.CreateInsetClip()?)?;
+        target.SetRoot(&root)?;
+        Ok(Stage { gfx: gfx.clone(), root, target })
+    }
+}
+impl Drop for Stage {
+    fn drop(&mut self) {
+        // Or the window counts as taken for as long as anybody still knows of it.
+        let _ = self.target.Close();
+    }
+}
+
 /// The glass and what it takes to draw it, for one screen.
 struct Made {
     screen: isize,
@@ -133,17 +157,12 @@ struct Made {
     liquid: Liquid,
     behind: Behind,
     root: ContainerVisual,
-    _target: DesktopWindowTarget,
 }
 impl Made {
-    fn new(gfx: &Rc<Gfx>, win: HWND, screen: &Monitor, (w, h): (f32, f32)) -> Result<Made> {
-        let (c, k) = (&gfx.compositor, screen.scale);
-        // Arke's layer is on the lower of the two places a window has for such trees. Nothing of ours is seen on the upper one: pictures are only
-        // made of what is in the tree of a window.
-        let target = unsafe { c.cast::<ICompositorDesktopInterop>()?.CreateDesktopWindowTarget(win, true)? };
+    fn new(stage: &Stage, win: HWND, screen: &Monitor, (w, h): (f32, f32)) -> Result<Made> {
+        let (gfx, c, k) = (&stage.gfx, &stage.gfx.compositor, screen.scale);
         let root = c.CreateContainerVisual()?;
-        root.SetClip(&c.CreateInsetClip()?)?;
-        target.SetRoot(&root)?;
+        stage.root.Children()?.InsertAtTop(&root)?;
         let haze = (glass::HAZE.0 * k, glass::HAZE.1 * k);
         let behind = Behind::new(gfx, win.0 as isize, (w, h), glass::BAR_HAZE * k, glass::BAR_BEND, haze).ok_or(Error::from(E_NOTIMPL))?;
         root.Children()?.InsertAtBottom(&behind.hidden)?;
@@ -156,7 +175,7 @@ impl Made {
         glass.style(&GlassStyle::new(gfx, Backdrop::Solid, k, 0.0, None)?, &Palette::new(true, rgb(0xffffff)))?;
         glass.flat()?;
         glass.show()?;
-        Ok(Made { screen: screen.id, most: (w, h), scale: k, glass, liquid, behind, root, _target: target })
+        Ok(Made { screen: screen.id, most: (w, h), scale: k, glass, liquid, behind, root })
     }
     fn shape(&mut self, s: Seen) -> Result<()> {
         let (w, h) = ((s.at.2 - s.at.0) as f32, (s.at.3 - s.at.1) as f32);
@@ -173,6 +192,7 @@ impl Made {
 impl Drop for Made {
     fn drop(&mut self) {
         let _ = self.root.Children().and_then(|k| k.RemoveAll());
+        let _ = self.root.Parent().and_then(|p| p.Children()?.Remove(&self.root));
     }
 }
 struct Pane {
@@ -186,10 +206,27 @@ struct Pane {
     /// The windows behind, on the desktop, and those of them that are in the picture.
     places: Vec<Place>,
     shown: Vec<isize>,
+    /// When it last could not be made. It is not tried again at once.
+    failed: Option<Instant>,
+    /// Goes last: what is above hangs in it.
+    stage: Option<Stage>,
 }
 impl Pane {
     fn new(win: isize) -> Pane {
-        Pane { win: HWND(win as _), made: None, next: None, shows: None, seen: None, places: vec![], shown: vec![] }
+        Pane { win: HWND(win as _), made: None, next: None, shows: None, seen: None, places: vec![], shown: vec![], failed: None, stage: None }
+    }
+    /// Glass for this screen, in the place this window has for it.
+    fn make(&mut self, gfx: &Rc<Gfx>, screen: &Monitor, most: (f32, f32)) -> Result<()> {
+        if !self.stage.as_ref().is_some_and(|s| Rc::ptr_eq(&s.gfx, gfx)) {
+            (self.next, self.made, self.stage) = (None, None, None);
+            self.stage = Some(Stage::new(gfx, self.win)?);
+        }
+        // The one that was on its way is not wanted any more.
+        self.next = None;
+        if let Some(stage) = &self.stage {
+            self.next = Some(Made::new(stage, self.win, screen, most)?);
+        }
+        Ok(())
     }
     /// The window moves: this has to be quick.
     fn follow(&mut self) {
@@ -325,14 +362,13 @@ impl All {
             let screen = unsafe { MonitorFromWindow(p.win, MONITOR_DEFAULTTONEAREST) }.0 as isize;
             let size = ((s.at.2 - s.at.0) as f32, (s.at.3 - s.at.1) as f32);
             let fits = |m: &Made| m.screen == screen && size.0 <= m.most.0 && size.1 <= m.most.1 && !m.liquid.dead();
-            if !p.next.as_ref().or(p.made.as_ref()).is_some_and(fits) {
+            if !p.next.as_ref().or(p.made.as_ref()).is_some_and(fits) && p.failed.is_none_or(|t| now.duration_since(t) >= LOOKS) {
                 let all: &Vec<Monitor> = monitors.get_or_init(screens::monitors);
                 let t = Instant::now();
-                let made = all.iter().find(|m| m.id == screen).map(|m| Made::new(&gfx, p.win, m, room(all, size)));
-                match made {
-                    Some(Ok(m)) => p.next = Some(m),
-                    Some(Err(e)) => log::warn!("glass could not be made: {e}"),
-                    None => {}
+                p.failed = None;
+                if let Some(Err(e)) = all.iter().find(|m| m.id == screen).map(|m| p.make(&gfx, m, room(all, size))) {
+                    log::warn!("glass could not be made: {e}");
+                    p.failed = Some(now);
                 }
                 p.shown.clear();
                 log::debug!("glass made in {:.1} ms", t.elapsed().as_secs_f64() * 1000.0);
