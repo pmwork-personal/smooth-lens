@@ -1255,8 +1255,8 @@ mod tests {
                 .is_some_and(|t| t.contains(r"C:\Users\me\Desktop\lens.exe"))
         });
 
-        wishes.moved(PathBuf::from(r"C:\Users\me\Tools\arke-portable.exe"));
-        let moved = r"C:\Users\me\Tools\arke-portable.exe";
+        wishes.moved(PathBuf::from(r"C:\Users\me\Tools\lens-portable.exe"));
+        let moved = r"C:\Users\me\Tools\lens-portable.exe";
         wait_for(cx, "registered at the new path", || {
             [DIR_CMD, EXPLORE_CMD]
                 .iter()

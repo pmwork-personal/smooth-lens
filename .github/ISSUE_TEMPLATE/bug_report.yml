@@ -17,7 +17,7 @@ body:
     id: log
     attributes:
       label: Log
-      description: Coming from Lens? Press Ctrl+V here. It takes out names and paths, but have a look before you send it, as everybody can read this.
+      description: Coming from Lens? Press Ctrl+V here for the whole report, or drag the saved file in. It takes out names and paths, but have a look before you send it, as everybody can read this.
       render: text
   - type: input
     id: version

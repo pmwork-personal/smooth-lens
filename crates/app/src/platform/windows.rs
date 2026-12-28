@@ -3781,7 +3781,7 @@ mod tests {
             &temp.join(r"Smooth Lens\remote\h\a.txt"),
             temp
         ));
-        assert!(in_arke_temp(&temp.join(r"ARKE\Remote\a.txt"), temp));
+        assert!(in_arke_temp(&temp.join(r"SMOOTH LENS\Remote\a.txt"), temp));
         assert!(in_arke_temp(&temp.join(r"Lens drops\1\a.txt"), temp));
         assert!(!in_arke_temp(&temp.join("a.txt"), temp));
         assert!(!in_arke_temp(&temp.join(r"Arkeology\a.txt"), temp));

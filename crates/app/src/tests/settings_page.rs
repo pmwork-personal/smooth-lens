@@ -845,7 +845,9 @@ fn the_wheel_over_the_report_scrolls_the_report_first(cx: &mut TestAppContext) {
     // Above the report (still below the window's edge), the wheel scrolls the page, which brings
     // the report into view.
     let above = point(preview(cx).origin.x, px(300.));
-    wheel(cx, above, -400.);
+    // As far as brings its middle to the middle of the window, however much stands above it.
+    let middle = f32::from(preview(cx).center().y);
+    wheel(cx, above, 300. - middle);
     let (page, text) = offsets(cx);
     assert!(page < px(0.), "the page scrolls: {page:?}");
     assert_eq!(text, px(0.));

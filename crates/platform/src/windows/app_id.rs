@@ -492,7 +492,7 @@ mod tests {
         let exe = Path::new(r"C:\Program Files\Arke\lens.exe");
         for same in [
             r"C:\Program Files\Arke\lens.exe",
-            r"c:\program files\arke\ARKE.EXE",
+            r"c:\program files\arke\LENS.EXE",
             r"C:/Program Files/Arke/lens.exe",
             r"\\?\C:\Program Files\Arke\lens.exe",
         ] {

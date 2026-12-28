@@ -384,7 +384,7 @@ mod tests {
     #[test]
     fn only_arke_targets_are_forgotten() {
         assert!(is_arke_target("SmoothLens:nas.local"));
-        assert!(is_arke_target("arke:files.example.com"));
+        assert!(is_arke_target("smoothlens:files.example.com"));
         assert!(!is_arke_target("SmoothLens:"));
         assert!(!is_arke_target("Arkey:host"));
         assert!(!is_arke_target("git:https://github.com"));

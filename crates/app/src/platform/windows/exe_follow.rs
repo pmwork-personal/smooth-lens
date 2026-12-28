@@ -361,10 +361,10 @@ mod tests {
 
         // Renamed in its folder.
         fs.remove(&desktop, "lens.exe");
-        fs.add_file(&desktop, "arke-portable.exe", 1);
-        *image.0.lock() = desktop.join("arke-portable.exe");
-        fs.emit_changed(&desktop, &["lens.exe", "arke-portable.exe"]);
-        assert_eq!(next(), desktop.join("arke-portable.exe"));
+        fs.add_file(&desktop, "lens-portable.exe", 1);
+        *image.0.lock() = desktop.join("lens-portable.exe");
+        fs.emit_changed(&desktop, &["lens.exe", "lens-portable.exe"]);
+        assert_eq!(next(), desktop.join("lens-portable.exe"));
         assert_eq!(
             fs.watcher_count(&desktop),
             1,
@@ -372,30 +372,30 @@ mod tests {
         );
 
         // Moved to another folder of the drive.
-        fs.remove(&desktop, "arke-portable.exe");
-        fs.add_file(&tools, "arke-portable.exe", 1);
-        *image.0.lock() = tools.join("arke-portable.exe");
-        fs.emit_changed(&desktop, &["arke-portable.exe"]);
-        assert_eq!(next(), tools.join("arke-portable.exe"));
+        fs.remove(&desktop, "lens-portable.exe");
+        fs.add_file(&tools, "lens-portable.exe", 1);
+        *image.0.lock() = tools.join("lens-portable.exe");
+        fs.emit_changed(&desktop, &["lens-portable.exe"]);
+        assert_eq!(next(), tools.join("lens-portable.exe"));
         wait_until("the new folder is watched", || {
             fs.watcher_count(&tools) == 1 && fs.watcher_count(&desktop) == 0
         });
 
         // An update sets the running exe aside and puts the new version at its path. The look
         // asks whether something is at the old path; once it has, the look is done.
-        fs.add_file(&tools, "arke-portable.exe.old", 1);
-        *image.0.lock() = tools.join("arke-portable.exe.old");
+        fs.add_file(&tools, "lens-portable.exe.old", 1);
+        *image.0.lock() = tools.join("lens-portable.exe.old");
         let statted = fs.statted().len();
-        fs.emit_changed(&tools, &["arke-portable.exe", "arke-portable.exe.old"]);
+        fs.emit_changed(&tools, &["lens-portable.exe", "lens-portable.exe.old"]);
         wait_until("the update's look", || fs.statted().len() > statted);
 
         // Then the new version is deleted and the running one renamed back as Arke: followed,
         // and it is the first move told since, so the update's was not.
-        fs.remove(&tools, "arke-portable.exe");
-        fs.remove(&tools, "arke-portable.exe.old");
+        fs.remove(&tools, "lens-portable.exe");
+        fs.remove(&tools, "lens-portable.exe.old");
         fs.add_file(&tools, "lens.exe", 1);
         *image.0.lock() = tools.join("lens.exe");
-        fs.emit_changed(&tools, &["arke-portable.exe.old", "lens.exe"]);
+        fs.emit_changed(&tools, &["lens-portable.exe.old", "lens.exe"]);
         assert_eq!(next(), tools.join("lens.exe"));
 
         // Lost changes make it look too.

@@ -169,8 +169,10 @@ mod tests {
 
     use super::*;
 
-    #[path = "../../../name.rs"]
-    mod name;
+    /// The rules `build.rs` packs the texts by.
+    mod name {
+        include!("../name.rs");
+    }
 
     /// Every text of `locales/*.yml` comes out as written there, but for the name (`name.rs`), in every language; on Linux a
     /// text that has a Linux wording comes out as that.

@@ -11,7 +11,7 @@ def write(path, text):
 
 # File names in the code. None of these is in Arke's own sources.
 FILES = [("arke-indexd.exe", "lens-indexd.exe"), ("arke.exe", "lens.exe"), ("arke.log", "lens.log"), ("arke.old.log", "lens.old.log"),
-         ("arke-test.exe", "lens-test.exe"), ("Arke.exe", "Lens.exe"), ("Arke.EXE", "Lens.EXE")]
+         ("arke-test.exe", "lens-test.exe"), ("arke-portable.exe", "lens-portable.exe"), ("Arke.exe", "Lens.exe"), ("Arke.EXE", "Lens.EXE")]
 listed = subprocess.run(["git", "ls-files", "crates/*.rs"], cwd=root, capture_output=True, text=True, check=True).stdout.split()
 for f in listed:
     if "/linux" in f or "/web/" in f or f == "crates/app/name.rs":
