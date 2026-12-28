@@ -58,7 +58,11 @@ pub fn want(window: isize, on: bool) {
         if all.contains(&window) == on {
             return;
         }
-        if on { all.push(window) } else { all.retain(|w| *w != window) }
+        if on {
+            all.push(window)
+        } else {
+            all.retain(|w| *w != window)
+        }
         // Until there is a picture the window is black, see `gpui_windows::put_glass`.
         unsafe {
             if on {
@@ -114,9 +118,8 @@ fn snapped(h: HWND) -> bool {
     type Ask = unsafe extern "system" fn(HWND) -> BOOL;
     static ASK: std::sync::OnceLock<Option<Ask>> = std::sync::OnceLock::new();
     // Not in the libraries of older kits.
-    let ask = ASK.get_or_init(|| unsafe {
-        GetProcAddress(GetModuleHandleW(w!("user32.dll")).ok()?, s!("IsWindowArranged")).map(|f| std::mem::transmute::<unsafe extern "system" fn() -> isize, Ask>(f))
-    });
+    let ask =
+        ASK.get_or_init(|| unsafe { GetProcAddress(GetModuleHandleW(w!("user32.dll")).ok()?, s!("IsWindowArranged")).map(|f| std::mem::transmute::<unsafe extern "system" fn() -> isize, Ask>(f)) });
     ask.is_some_and(|f| unsafe { f(h) }.as_bool())
 }
 
@@ -377,10 +380,10 @@ unsafe extern "system" fn moved(_: HWINEVENTHOOK, _: u32, h: HWND, obj: i32, chi
     }
     // It may come while something of ours waits for an answer.
     ALL.with(|a| {
-        if let Ok(mut a) = a.try_borrow_mut() {
-            if let Some(p) = a.panes.iter_mut().find(|p| p.win == h) {
-                p.follow();
-            }
+        if let Ok(mut a) = a.try_borrow_mut()
+            && let Some(p) = a.panes.iter_mut().find(|p| p.win == h)
+        {
+            p.follow();
         }
     });
     NEWS.set(true);

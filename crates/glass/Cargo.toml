@@ -19,3 +19,7 @@ windows = { workspace = true, features = ["Win32_Devices_Display", "Win32_Graphi
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "allow"
+
+# It shares its code with Smooth Glass, which does without parking_lot.
+[lints.clippy]
+disallowed_types = "allow"

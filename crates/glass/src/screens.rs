@@ -1,9 +1,9 @@
 // From Smooth Glass (platform/util.rs), GPL-3.0-only.
 //! The monitors, and how bright white is on them.
-use windows::core::BOOL;
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::HiDpi::*;
+use windows::core::BOOL;
 
 fn text(buf: &[u16]) -> String {
     String::from_utf16_lossy(&buf[..buf.iter().position(|c| *c == 0).unwrap_or(buf.len())])

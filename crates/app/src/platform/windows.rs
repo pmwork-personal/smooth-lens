@@ -179,9 +179,7 @@ const SHORTCUT: &str = "Lens.lnk";
 
 /// Path of Arke's shortcut in the Startup folder ("Start when I sign in to Windows").
 pub(crate) fn autostart_shortcut(appdata: &std::path::Path) -> PathBuf {
-    start_menu_programs(appdata)
-        .join("Startup")
-        .join(SHORTCUT)
+    start_menu_programs(appdata).join("Startup").join(SHORTCUT)
 }
 
 /// Path of Arke's Start menu shortcut.
@@ -3779,7 +3777,10 @@ mod tests {
     #[test]
     fn arke_temp_copies_are_not_recorded_as_recent() {
         let temp = Path::new(r"C:\Users\u\AppData\Local\Temp");
-        assert!(in_arke_temp(&temp.join(r"Smooth Lens\remote\h\a.txt"), temp));
+        assert!(in_arke_temp(
+            &temp.join(r"Smooth Lens\remote\h\a.txt"),
+            temp
+        ));
         assert!(in_arke_temp(&temp.join(r"ARKE\Remote\a.txt"), temp));
         assert!(in_arke_temp(&temp.join(r"Lens drops\1\a.txt"), temp));
         assert!(!in_arke_temp(&temp.join("a.txt"), temp));

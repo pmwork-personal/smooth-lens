@@ -236,7 +236,10 @@ mod tests {
         let has = |start: &str| found.iter().any(|p| p.contains(start));
         // One alone has no such line.
         let alone = LANGS.iter().filter(|lang| lang.readme).count() == 1;
-        assert!(alone || has(&format!("{name}: the language line")), "{found:?}");
+        assert!(
+            alone || has(&format!("{name}: the language line")),
+            "{found:?}"
+        );
         // A README for a language that says it has none.
         if let Some(none) = LANGS.iter().find(|lang| !lang.readme) {
             std::fs::write(dir.path().join(readme_name(none.code)), "x").unwrap();

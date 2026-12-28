@@ -988,7 +988,9 @@ mod tests {
                 .any(|s| matches!(s, Step::DeleteShortcut(Shortcut::StartMenu, _))),
             "the installer's shortcut goes with its uninstaller"
         );
-        assert!(steps.contains(&Step::DeleteSettings(root.join("Roaming").join("Smooth Lens"))));
+        assert!(steps.contains(&Step::DeleteSettings(
+            root.join("Roaming").join("Smooth Lens")
+        )));
         assert!(
             steps
                 .iter()

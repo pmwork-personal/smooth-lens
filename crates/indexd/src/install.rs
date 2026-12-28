@@ -194,7 +194,11 @@ pub(crate) fn install_path() -> Option<PathBuf> {
     let dir = unsafe { raw.to_string() }.ok();
     // SAFETY: raw was allocated by SHGetKnownFolderPath.
     unsafe { CoTaskMemFree(Some(raw.0.cast())) };
-    Some(PathBuf::from(dir?).join("Smooth Lens").join("lens-indexd.exe"))
+    Some(
+        PathBuf::from(dir?)
+            .join("Smooth Lens")
+            .join("lens-indexd.exe"),
+    )
 }
 
 fn manager(access: u32) -> Result<Handle, InstallError> {

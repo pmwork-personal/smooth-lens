@@ -1,9 +1,9 @@
 // From Smooth Glass (platform/behind.rs), GPL-3.0-only, changed for Arke 2026-12-28.
 //! Which windows are behind a window.
-use windows::core::BOOL;
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Dwm::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
+use windows::core::BOOL;
 
 fn id(h: HWND) -> isize {
     h.0 as isize
@@ -82,4 +82,3 @@ fn meets(a: Sides, b: Sides) -> bool {
 fn hides(a: Sides, b: Sides) -> bool {
     a.0 <= b.0 && a.1 <= b.1 && a.2 >= b.2 && a.3 >= b.3
 }
-

@@ -1,6 +1,7 @@
 # Takes over the glass of Smooth Glass (compose, motion, shapes: MIT or Apache-2.0) as it is now: tools/smooth.sh <its folder>
 cd "$(dirname "$0")/.."; S="$1"
 for c in compose motion shapes; do mkdir -p third_party/smooth/$c/src; cp "$S"/crates/$c/src/* third_party/smooth/$c/src/; cp "$S"/crates/$c/LICENSE-* third_party/smooth/$c/; done
+{ echo "# As in Smooth Glass, where this comes from."; cat "$S/rustfmt.toml"; } > third_party/smooth/rustfmt.toml
 python - "$S" <<'PY'
 import sys,tomllib
 S=sys.argv[1]; w=tomllib.load(open(S+'/Cargo.toml','rb'))['workspace']; d=w['dependencies']; p=w['package']
