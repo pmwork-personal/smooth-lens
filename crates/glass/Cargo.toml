@@ -1,0 +1,21 @@
+[package]
+name = "arke-glass"
+version = "0.0.0"
+edition.workspace = true
+license = "AGPL-3.0-only"
+publish = false
+description = "The live glass of Smooth Glass inside Arke's own windows"
+
+[lib]
+doctest = false
+
+[target.'cfg(windows)'.dependencies]
+smooth-compose = { path = "../../third_party/smooth/compose" }
+smooth-shapes = { path = "../../third_party/smooth/shapes" }
+gpui_windows.workspace = true
+log.workspace = true
+windows-numerics = "0.3"
+windows = { workspace = true, features = ["Win32_Devices_Display", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_System_WinRT", "Win32_System_WinRT_Composition", "Win32_UI_Accessibility", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging", "UI_Composition", "UI_Composition_Desktop"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "allow"

@@ -1,0 +1,35 @@
+name: Something does not work
+description: Tell what went wrong in Lens.
+labels: [bug]
+# "Report a problem" in Lens fills in `version`, `windows`, `arch` and `log` by these ids.
+body:
+  - type: markdown
+    attributes:
+      value: Best sent from Lens itself, under Settings › About and updates › Report a problem. It fills in most of this. Please report here and not to Arke, even if the problem is an old one.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what happened, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Coming from Lens? Press Ctrl+V here. It takes out names and paths, but have a look before you send it, as everybody can read this.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version of Lens
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Version of Windows
+  - type: input
+    id: arch
+    attributes:
+      label: Processor (x64 or ARM64)
