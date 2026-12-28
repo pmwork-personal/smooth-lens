@@ -16,6 +16,14 @@ on the accent colour. **On its own** it works just as well: it needs neither Smo
 
 There is no version for Linux, and none for ARM.
 
+## Getting it
+
+Get `lens-<version>-setup.exe` from the [releases](https://github.com/pmwork-personal/smooth-lens/releases). It installs for your account, without administrator rights. The other
+file there, without `setup`, runs from any folder; put a folder called `data` next to it, and it keeps everything in there.
+
+**Windows will warn you** at the first start, as the files are not signed with a certificate. GitHub makes them from the code on this page, not somebody's computer. Lens looks for
+updates by itself, and installs one only if it carries the signature of this project. It can be switched off in the settings.
+
 ## Questions and problems
 
 Please [tell them here](https://github.com/pmwork-personal/smooth-lens/issues), and not to Arke: Lens is not made or supported by Koimsurai.

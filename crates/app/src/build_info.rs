@@ -20,8 +20,7 @@ pub(crate) const ARKE_URL: &str = "https://github.com/Koimsurai/Arke";
 /// Whose Arke is, in Settings › About; the same words in every language (NOTICE, section 7(b)).
 pub(crate) const COPYRIGHT: &str = "Copyright (C) 2026 Koimsurai";
 /// Where this version comes from, under it; the same words in every language (NOTICE, section 7(c)).
-pub(crate) const ORIGIN: &str =
-    "A modified version of Arke, changed since 2026-12-27. Not made or supported by Koimsurai.";
+pub(crate) const ORIGIN: &str = "A modified version of Arke 0.15.2, changed since 2026-12-27. Not made or supported by Koimsurai.";
 /// Arke's own notice and license, first in Settings › About › Licenses.
 const NOTICE: &str = include_str!("../../../NOTICE");
 const LICENSE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/LICENSE.z"));

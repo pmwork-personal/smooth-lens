@@ -1060,7 +1060,18 @@ fn release_page(repo: &str, version: &str, packaged: &[PathBuf], notes: &str) ->
     let linux = packaged
         .iter()
         .any(|f| f.to_string_lossy().ends_with(LINUX_FILES[0]));
-    format!("{}\n\n{notes}", download_table(repo, version, linux))
+    let table: Vec<String> = download_table(repo, version, linux)
+        .lines()
+        .map(|row| {
+            let cells: Vec<&str> = row.split(" | ").take(2).collect();
+            format!("{} |", cells.join(" | "))
+        })
+        .collect();
+    format!(
+        "{}\n\nMade by GitHub from the code on this page. Windows warns at the first start, as the files \
+         are not signed with a certificate.\n\n{notes}",
+        table.join("\n")
+    )
 }
 
 /// The table that opens the release page: the installer and the portable exe for each
@@ -1631,7 +1642,7 @@ fn cmd_publish(args: &[String]) -> Result<()> {
             "releases",
             Some(&serde_json::json!({
                 "tag_name": tag,
-                "name": format!("Arke {version}"),
+                "name": format!("Lens {version}"),
                 "body": release_page(&repo, &version, &packaged, &notes),
                 "prerelease": channel != "stable",
                 "draft": true,
@@ -1661,19 +1672,8 @@ fn cmd_publish(args: &[String]) -> Result<()> {
         ensure!(uploaded, "uploading {name} failed: {answer}");
         println!("uploaded {name}");
     }
-    let published = api(
-        "PATCH",
-        &format!("releases/{id}"),
-        Some(&serde_json::json!({ "draft": false })),
-    )?;
-    ensure!(
-        published["draft"] == false,
-        "publishing the release failed: {published}"
-    );
-    println!(
-        "published: {}",
-        published["html_url"].as_str().unwrap_or_default()
-    );
+    // Whoever makes the release looks at it first, and then publishes it on its page.
+    println!("{tag} is ready, as a draft");
     Ok(())
 }
 

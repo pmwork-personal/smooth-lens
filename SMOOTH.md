@@ -24,6 +24,11 @@ Smooth Glass since 2026-12-27, and is not made or supported by Koimsurai (see TR
   the repository (`MINISIGN_SECRET_KEY`). `tools/key` has made it. A new key needs a release that knows both.
 - `.github` has checks and releases of its own, for Windows on x64 only. The READMEs in other languages and what was about helping Arke are gone.
 
+## A release of Lens
+
+The version in `Cargo.toml` (and twice in `Cargo.lock`) is the year, the month and a number, as with Smooth Glass. A section for it goes to the top of the three changelogs, in the
+form of the others. A tag `v<version>` on the published commit builds, tests and signs everything, and leaves a draft on GitHub. It is public once somebody publishes that.
+
 ## A new release of Arke
 
 Merge its tag into this branch (first `python tools/name.py --back` and commit, afterwards `python tools/name.py` and commit; the merge is called "Arke <version>", which that script looks for), look at the files above, run the tests of `arke-ui` and `arke-glass`, and build. The tests of `arke-platform` and

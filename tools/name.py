@@ -48,7 +48,29 @@ def release_tool(text):
     for a, b in [('"--bin",\n        "arke",', '"--bin",\n        "lens",'), ('.join("arke");', '.join("lens");')]:
         assert text.count(a) == 1, a
         text = text.replace(a, b)
-    return text
+    # A release waits as a draft until somebody has looked at it.
+    i, j = text.index("    let published = api("), text.index("fn curl(args: &[&str])")
+    text = text[:i] + """    // Whoever makes the release looks at it first, and then publishes it on its page.
+    println!("{tag} is ready, as a draft");
+    Ok(())
+}
+
+""" + text[j:]
+    # Only for x64: without the column for ARM64.
+    a = 'format!("{}\\n\\n{notes}", download_table(repo, version, linux))'
+    assert text.count(a) == 1 and text.count('"name": format!("Arke {version}")') == 1
+    return text.replace('"name": format!("Arke {version}")', '"name": format!("Lens {version}")').replace(a, """let table: Vec<String> = download_table(repo, version, linux)
+        .lines()
+        .map(|row| {
+            let cells: Vec<&str> = row.split(" | ").take(2).collect();
+            format!("{} |", cells.join(" | "))
+        })
+        .collect();
+    format!(
+        "{}\\n\\nMade by GitHub from the code on this page. Windows warns at the first start, as the files \\
+         are not signed with a certificate.\\n\\n{notes}",
+        table.join("\\n")
+    )""")
 for f, change in (("installer/arke.iss", installer), ("tools/xtask/src/main.rs", release_tool)):
     data = arkes(f)
     if not back:
